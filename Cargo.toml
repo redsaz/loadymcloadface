@@ -18,9 +18,10 @@ strip = true
 tokio = { version = "1", features = ["full"] }
 reqwest = { version = "0.13.5", features = ["blocking", "rustls"] }
 serde = { version = "1.0.230", features = ["serde_derive"] }
+serde_json = "1.0.149"
 bytes = "1.12.2"
 crossbeam = "0.8.5"
-chrono = "0.4.46"
+chrono = { version = "0.4.46", features = ["serde"]}
 config = { version = "0.15.27", features = ["toml"] }
 ctrlc = "3.5.4"
 dotenv = "0.15.0"
