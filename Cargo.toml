@@ -17,13 +17,13 @@ strip = true
 [dependencies]
 # hyper = { version = "1", features = ["full"] }
 tokio = { version = "1", features = ["full"] }
-reqwest = { version = "0.12.28", features = ["blocking", "rustls-tls"] }
+reqwest = { version = "0.13.5", features = ["blocking", "rustls"] }
 futures = "0.3.34"
 # http-body-util = "0.1"
 # hyper-util = { version = "0.1", features = ["full"] }
 serde = { version = "1.0.230", features = ["serde_derive"] }
 bytes = "1.12.2"
-rand = "0.9.5"
+rand = "0.10.5"
 async-channel = "2.5.0"
 crossbeam = "0.8.5"
 chrono = "0.4.46"
