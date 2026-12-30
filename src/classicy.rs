@@ -33,7 +33,7 @@ fn from_response(resp: Response) -> Result<crate::har::Response, Box<dyn std::er
             name: k.to_string(),
             value: v
                 .to_str()
-                .unwrap_or_else(|x| "[non-utf-8 bytes]")
+                .unwrap_or_else(|_| "[non-utf-8 bytes]")
                 .to_string(),
         })
         .collect();
@@ -47,11 +47,11 @@ fn from_response(resp: Response) -> Result<crate::har::Response, Box<dyn std::er
     // find the Content-Encoding header and the decompression can still happen.
     // TODO: The rest of this: body.utf8_chunks().
     let content = Content {
-            compression: /* TODO */ None,
+            compression: /* TODO: This is something like the bytes saved or somesuch. */ None,
             mime_type,
-            text: /* TODO */ None,
-            encoding: /* TODO */ None,
-            size: body.len() as i64,
+            text: /* TODO: This is traditionally decompressed. */ None,
+            encoding: /* TODO: Should be None if text is valid utf-8, can be "base64" otherwise. */ None,
+            size: body.len() as i64 /* the number of unencoded, decompressed bytes. */,
         };
     Ok(crate::har::Response {
         status,
@@ -285,7 +285,7 @@ fn get_headers(
     url_entry: &UrlEntry,
 ) -> Result<HeaderMap, Box<dyn std::error::Error>> {
     let mut headers = HeaderMap::with_capacity(base_headers.len());
-    for header in base_headers.iter() {
+    for header in url_entry.content_type.iter().chain(base_headers.iter()) {
         if let Some((name, value)) = header.split_once(':') {
             let name = HeaderName::from_bytes(name.trim().as_bytes())?;
             let value = HeaderValue::from_bytes(value.trim().as_bytes())?;
@@ -358,7 +358,9 @@ fn traffic_user(
 
                 if let Some(resp) = response {
                     let thar = create_thar(&url_entry, &headers, result, resp);
-                    thar_tx.send(thar);
+                    thar_tx
+                        .send(thar)
+                        .expect("Attempted to log response but failed.");
                 }
                 sample
             }
@@ -443,7 +445,7 @@ fn thar_logger(thar_file: &Path, rx: Receiver<Entry>) {
             BufWriter::new(file)
         });
         serde_json::to_writer(&mut w, &thar).expect("Could not serialize response.");
-        w.write(b"\n");
+        w.write(b"\n").expect("Could not complete response entry.");
     }
     if let Some(mut w) = writer {
         w.flush().unwrap();
